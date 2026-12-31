@@ -63,7 +63,7 @@ Last checked: 2026-12-31. Treat `LOG.md` as the detailed chronological record an
 |---|---|---|
 | 0 Define | Gate passed as a draft | `spec/language-v0.md` has the grammar, types, error rules, non-goals, and ten examples with parse notes. |
 | 1 Prototype | Gate passed for the current examples | `prototype/iol.py` runs all ten examples and rejects ten bad programs with line/column diagnostics. Device behavior is simulated; timed loops run one iteration. |
-| 2 Bootstrap | In progress; `hex0` and `hex1` gates passed | `hex1` is a 164-instruction annotated RV32I stage built through `hex0`, byte-matched against GNU reference output, run against 17 QEMU cases, and fingerprinted. The Python reference checker is scaffolding only. `asm` is next; `iolc0` and `iolc` remain open. |
+| 2 Bootstrap | In progress; `hex0` and `hex1` passed, `asm` contract checked | `hex1` is a 164-instruction annotated RV32I stage built through `hex0`, byte-matched against GNU reference output, run against 17 QEMU cases, and fingerprinted. `spec/asm-v0.md` defines production assembly; `bootstrap/asm_reference.py` is temporary checker scaffolding with 12 passing tests. The production `asm` binary and its QEMU gate remain open. |
 
 Run the current test suite from the repository root with:
 

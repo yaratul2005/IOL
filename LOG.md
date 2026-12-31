@@ -137,3 +137,12 @@
 - Contract: `spec/asm-v0.md` specifies the production UART interface, `.end` framing, source/label limits, two-pass resolution, the existing eight-instruction RV32I subset, output buffering, error behavior, and predecessor build/proof gates.
 - Verification: documentation-only change; executable tests and binary fingerprints are not applicable. `git diff --check` is the applicable check.
 - Status: production contract specified; `asm.s`/`.bin`, build through `hex1`, GNU byte comparison, QEMU cases, and fingerprint remain pending.
+
+## 2026-12-31 — Add production `asm` reference checks
+
+- Goal: validate the stream framing, instruction limits, label limits, and existing RV32I encoding contract before implementing the production stage.
+- Implementation: `bootstrap/asm_reference.py` is temporary checker scaffolding. It validates the `.end` UART stream and delegates instruction encoding to `bootstrap/assembler.py`; it is not used to build a production binary.
+- Tests: `tests/test_asm_reference.py` covers all eight supported instructions, forward/backward labels, little-endian output, comments/CRLF, malformed instructions and labels, controls, missing terminator, and exact/overflowing source/instruction/label limits.
+- Command: `python -m unittest tests.test_asm_reference -v`
+- Output: 12 tests passed (`Ran 12 tests in 0.038s`, `OK`); `git diff --check` passed.
+- Status: contract reference checks pass. The production `asm.s`/`.bin`, predecessor build through `hex1`, QEMU tests, GNU byte comparison, and SHA-256 remain pending.
