@@ -79,3 +79,10 @@
 - Changes: updated `SKILL.md` and `knowledge.md` to use that sequence; marked the Python loader, assembler, compiler, and interpreter as temporary scaffolding; added production binary source-record requirements to the assembler/compiler specs; recorded missing seed/toolchain trust facts.
 - Clarification: earlier log entries describe tested Python utilities, not production bootstrap stages. The production bootstrap chain has not started.
 - Commit checklist: code/bytes N/A (documentation only); rebuild N/A (no tool changed); valid/invalid tests N/A (no executable behavior changed); spec and log updated. `git diff --check` is the applicable documentation check.
+
+## 2026-12-31 — README and repository branding
+
+- Goal: use the creator-provided IOL monogram to brand the repository README with a clear project banner.
+- Changes: copied the original logo into `assets/`, created a transparent mark and a 1600 × 520 dark/cyan banner, and wrote `README.md` with the bootstrap status and repository map. `assets/README.md` records the image source and composition.
+- Review: visually inspected the banner and confirmed it renders as 1600 × 520. README links use repository-relative asset paths.
+- Commit checklist: no IOL code or bootstrap bytes changed; image assets are explained in `assets/README.md`; rebuilding IOL is not affected; source tests are N/A for this documentation/artwork-only change.
