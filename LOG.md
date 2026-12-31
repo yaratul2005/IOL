@@ -26,3 +26,13 @@
 - Output: 13 tests passed (`Ran 13 tests in 0.032s`, `OK`); the CLI test printed `Wrote 4 byte(s)`. `git diff --check` produced no output and exited successfully.
 - Toolchain check: `qemu-system-riscv32`, `riscv64-unknown-elf-as`, `riscv32-unknown-elf-as`, and `llvm-mc` were not found on PATH. The assembler/QEMU comparison gate remains ahead.
 - Status: hex-loader substep complete; Phase 2 continues with the RV32I assembler.
+
+## 2026-12-31 — Phase 2 RV32I assembler
+
+- Goal: add a two-pass assembler subset that resolves labels and produces the byte order expected by the hex loader.
+- Rule: `spec/rv32i-assembler-v0.md` defines `addi`, `add`, `beq`, and `jal`, their ranges, label behavior, and hex-text output.
+- Implementation: `bootstrap/assembler.py`.
+- Tests: `tests/test_assembler.py` checks the three RISC-V words in the knowledge base, forward and backward labels, negative immediates, rejected inputs, and assembler-to-loader integration.
+- Command: `python -m unittest discover -s tests -v`
+- Output: 25 tests passed (`Ran 25 tests in 0.040s`, `OK`); the integration test printed `Assembled 1 instruction(s), 4 byte(s)` and `Wrote 4 byte(s)`. `git diff --check` produced no output and exited successfully.
+- Status: subset implementation and known-sample encoding checks pass. GNU assembler byte-for-byte comparison and QEMU execution remain unverified because those tools are not installed; Phase 2 is not complete.
