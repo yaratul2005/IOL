@@ -146,3 +146,12 @@
 - Command: `python -m unittest tests.test_asm_reference -v`
 - Output: 12 tests passed (`Ran 12 tests in 0.038s`, `OK`); `git diff --check` passed.
 - Status: contract reference checks pass. The production `asm.s`/`.bin`, predecessor build through `hex1`, QEMU tests, GNU byte comparison, and SHA-256 remain pending.
+
+## 2026-12-31 — Add GNU assembler encoding oracle
+
+- Goal: make an independent byte oracle for all eight instruction forms and forward/backward label relocations.
+- Fixture: `tests/fixtures/asm-encoding-reference.s` includes `addi` positive/minimum immediates, `add`, `sub`, each branch mnemonic with both label directions, and `jal` to a forward label.
+- Command: `bash tests/check_asm_gnu_reference.sh` under WSL Ubuntu using GNU binutils 2.45.50.20251209-1ubuntu1+7build1.
+- Output: GNU `as`/`ld`/`objcopy` reference matched `bootstrap/assembler.py` output byte for byte (40 bytes). GNU ld printed its expected no-entry-symbol warning because the fixture is a raw encoding test, not a runnable program.
+- Additional check: `python -m unittest tests.test_asm_reference -v` passed 12 tests; `git diff --check` passed.
+- Scope: this validates the temporary reference and fixture only. It does not pass the production `asm` stage gate; `asm.s`/`.bin` and QEMU tests remain pending.
