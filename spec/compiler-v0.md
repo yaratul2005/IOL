@@ -1,6 +1,6 @@
 # IOL to RV32I compiler specification, draft 0
 
-This compiler substep lowers a deliberately small pure subset of IOL into the RV32I assembly subset in `rv32i-assembler-v0.md`.
+This document describes a temporary Python compiler scaffold that lowers a deliberately small pure subset of IOL into the RV32I assembly subset in `rv32i-assembler-v0.md`. It is not the production `iolc0` or `iolc` stage and must not be required to build them.
 
 ## Supported IOL subset
 
@@ -16,6 +16,8 @@ This compiler substep lowers a deliberately small pure subset of IOL into the RV
 ## Output
 
 The compiler emits assembly text. Pass it to the RV32I assembler, then to the hex loader. The emitted sequence is not yet a QEMU program: startup, exit, and ELF/linker support are later Phase 2 work.
+
+For each production binary, keep a companion listing with an address, meaning, and purpose comment on every instruction, and record its SHA-256. The temporary Python compiler does not yet emit or validate this production record.
 
 ```text
 python -m bootstrap.compiler INPUT.iol OUTPUT.s

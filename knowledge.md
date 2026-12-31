@@ -19,10 +19,13 @@ Source text → tokens → syntax tree → type and permission checks → assemb
 - ESP32-C3 has a different memory map and boot image format. Keep board-specific code separate. Use `esptool` to flash it.
 
 ## 3. Bootstrap stages
-1. Hex loader: turns typed hex into bytes. You may create the very first file with a simple tool.
-2. Assembler: labels need two passes.
-3. Compiler: integers, variables, `if`, `while`, functions. Then arrays.
-4. Self-host: compiler A builds B, B builds C. B and C must match.
+1. `hex0`: the only hand-encoded seed; keep it very small.
+2. `hex1`: built by `hex0`.
+3. `asm`: built by `hex1`; labels need two passes.
+4. `iolc0`: the first IOL compiler, built by `asm`.
+5. `iolc`: built by `iolc0`; self-hosted rebuilds must match byte for byte.
+
+Python loader, assembler, compiler, and interpreter files are temporary scaffolding. They may check expected results but must not be required to build the production chain. Keep an annotated source listing with every binary; each instruction comment records its address, meaning, and purpose. Record each binary's SHA-256 and the trusted chip, firmware, emulator, and seed-creation method.
 
 ## 4. Starting language decisions (change them through the spec)
 - Static types: `i32`, `bool`, fixed-size arrays. No pointers in ordinary code.
@@ -70,3 +73,10 @@ A short manual, a formal grammar, many tested examples, and error messages that 
 
 ## 10. Open questions
 File extension, license, memory model beyond fixed arrays, concurrency, timing guarantees, tensor design.
+
+## 11. Bootstrap trust status
+- Seed: `hex0` has not been created yet.
+- Target: RV32I is the first instruction-set target. ESP32-C3 board-specific output remains separate.
+- Physical chip: none selected for the seed. The ESP32-C3 is the planned robot board, distinct from the first RV32I/QEMU bootstrap target.
+- Emulator: QEMU `virt` is the planned first execution environment, but QEMU was not found on PATH in the last check.
+- Firmware and seed-creation tools: none selected or used yet. The seed is required to be encoded by hand; record the exact method before creating it.

@@ -1,6 +1,6 @@
-# IOL hex loader specification, draft 0
+# IOL temporary Python hex loader specification, draft 0
 
-The Phase 2 bootstrap starts with a host-side utility that converts a text file of hexadecimal bytes into a binary file.
+This document describes temporary Python scaffolding that converts a text file of hexadecimal bytes into a binary file. It is not the production `hex0` or `hex1` stage. Python tools may check results but must not be required to build the IOL bootstrap chain.
 
 ## Input format
 

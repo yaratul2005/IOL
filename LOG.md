@@ -71,3 +71,11 @@
 - Command: `python -m unittest discover -s tests -v`
 - Output: 41 tests passed (`Ran 41 tests in 0.034s`, `OK`); `git diff --check` produced no output and exited successfully.
 - Status: compiler control-flow slice passes. Phase 2 still needs full example coverage, GNU assembler comparison, and QEMU execution.
+
+## 2026-12-31 — Align project guidance with RULES.md
+
+- Goal: resolve the conflict between the previous Phase 2 plan and the repository bootstrap rules.
+- Authority: `RULES.md` defines the production sequence `hex0` → `hex1` → `asm` → `iolc0` → `iolc`, requires a hand-encoded `hex0`, annotated source for every binary, rebuild fingerprints, and a trust list.
+- Changes: updated `SKILL.md` and `knowledge.md` to use that sequence; marked the Python loader, assembler, compiler, and interpreter as temporary scaffolding; added production binary source-record requirements to the assembler/compiler specs; recorded missing seed/toolchain trust facts.
+- Clarification: earlier log entries describe tested Python utilities, not production bootstrap stages. The production bootstrap chain has not started.
+- Commit checklist: code/bytes N/A (documentation only); rebuild N/A (no tool changed); valid/invalid tests N/A (no executable behavior changed); spec and log updated. `git diff --check` is the applicable documentation check.

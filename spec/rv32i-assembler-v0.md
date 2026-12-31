@@ -1,6 +1,6 @@
 # RV32I assembler specification, draft 0
 
-This first assembler substep covers a small fixed-width RV32I subset and emits text hex bytes for the Phase 2 hex loader.
+This document describes a temporary Python assembler scaffold for a small fixed-width RV32I subset. It emits text hex bytes for the temporary hex loader; it is not the production `asm` stage.
 
 ## Source format
 
@@ -38,3 +38,7 @@ python -m bootstrap.hex_loader OUTPUT.hex OUTPUT.bin
 ```
 
 The initial subset is intended to match the GNU assembler with `-march=rv32i -mabi=ilp32` for these instructions. GNU assembler comparison is an external verification gate and must not be claimed until run.
+
+## Binary source record
+
+Every production binary must have an accompanying source listing. Each instruction in that listing must have a comment with its final address, meaning, and purpose. Comments are explanatory source records and do not change instruction encoding. Record the binary's SHA-256 and the predecessor stage used to build it. The temporary Python assembler does not yet create or verify this production record.

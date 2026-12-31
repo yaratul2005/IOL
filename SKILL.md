@@ -15,9 +15,14 @@ A small language that AI and humans can write, humans can read and check, and th
 ## Fixed rules
 1. People stay in control: every robot has a physical power cut-off, and programs get only the device permissions a person grants.
 2. No feature exists to evade monitoring, shutdown or permissions.
-3. The spec comes before the code. If they disagree, fix one in the same commit.
-4. Every feature has a passing test and a failing test (input that must be rejected).
-5. Never claim something works until it has been run. Record the command and output.
+3. Every byte must be explained; every tool must be rebuildable from the earlier tool.
+4. Only `hex0` is hand-encoded. Python, C, and GNU tools may check results but are not required to build IOL; current Python tools are temporary scaffolding.
+5. Keep source with every binary, with each instruction commented by address, meaning, and purpose.
+6. Build in this order: `hex0` → `hex1` → `asm` → `iolc0` → `iolc`.
+7. The spec comes before the code. If they disagree, fix one in the same commit.
+8. Every feature has a passing test and a failing test (input that must be rejected).
+9. Never claim something works until it has been run. Record the command and output.
+10. Record SHA-256 fingerprints and list the trusted chip, firmware, emulator, and seed-creation tools.
 
 ## Work loop
 State the goal, write the spec rule, write the tests, implement, run all tests, review, commit, update the log.
@@ -27,10 +32,10 @@ State the goal, write the spec rule, write the tests, implement, run all tests, 
 |---|---|---|
 | 0 Define | 10 example programs, grammar, types, error rules, list of non-goals | Every example can be parsed by hand with the grammar |
 | 1 Prototype | Throwaway interpreter in a language you know | All examples run; 10 bad programs give clear errors |
-| 2 Bootstrap | Hex loader, assembler, small compiler, in QEMU | Output matches the GNU assembler byte for byte; examples run |
+| 2 Bootstrap | Hand-encoded `hex0` → `hex1` → `asm` → `iolc0` → `iolc` on the declared target/emulator | Each stage rebuilds from the previous one, passes valid/invalid tests, matches expected bytes, and has a recorded SHA-256; a clean rebuild reproduces every fingerprint |
 | 3 Safety | Types, bounds checks, permissions, stack and time limits | Every unsafe test is rejected or stops safely |
 | 4 Robot | ESP32-C3, distance sensor, motors | 100 obstacle trials with no collision; sensor unplugged and program crash both stop the motors |
-| 5 Self-host | Compiler written in IOL | Stage 2 and stage 3 binaries are identical |
+| 5 Self-host | Verify the `iolc` self-hosting compiler | Rebuilding the compiler from its IOL source produces an identical binary |
 | 6 AI | Manual for AI, tensors, a tiny model | AI writes 20 tasks from the manual alone; record pass rate; no unsafe program gets through |
 | 7 Release | Docs, license, security policy, versions | A new person builds and runs it from the README only |
 
@@ -58,7 +63,7 @@ Last checked: 2026-12-31. Treat `LOG.md` as the detailed chronological record an
 |---|---|---|
 | 0 Define | Gate passed as a draft | `spec/language-v0.md` has the grammar, types, error rules, non-goals, and ten examples with parse notes. |
 | 1 Prototype | Gate passed for the current examples | `prototype/iol.py` runs all ten examples and rejects ten bad programs with line/column diagnostics. Device behavior is simulated; timed loops run one iteration. |
-| 2 Bootstrap | In progress; gate not passed | `bootstrap/hex_loader.py`, `bootstrap/assembler.py`, and `bootstrap/compiler.py` are implemented in slices. Compiler `if`/`else` and `while` are supported for scalar assignment blocks. QEMU execution, full example coverage, and GNU assembler byte comparison are still open. |
+| 2 Bootstrap | In progress; production chain not started | Python loader, assembler, compiler, and interpreter are temporary scaffolding only. The required `hex0` → `hex1` → `asm` → `iolc0` → `iolc` chain, annotated binary sources, fingerprints, rebuild proof, and emulator run are still open. |
 
 Run the current test suite from the repository root with:
 
@@ -66,11 +71,11 @@ Run the current test suite from the repository root with:
 python -m unittest discover -s tests -v
 ```
 
-The latest recorded run passed 41 tests. `git diff --check` also passed. The RISC-V GNU assembler and QEMU executables were not found on PATH during the Phase 2 toolchain check; do not mark the byte-for-byte or QEMU gates as passed until those checks have actually run.
+The latest recorded temporary-scaffolding test run passed 41 tests. `git diff --check` also passed. QEMU and the RISC-V GNU assembler were not found on PATH during the check. Do not mark a production stage or emulator gate as passed until it has been rebuilt from its predecessor and actually run.
 
 ## Implemented slices and their limits
 
-- The hex loader accepts two-digit hexadecimal byte tokens separated by whitespace. It preserves input order and validates the full input before writing output. Invalid tokens include a line and column in the error.
+- The temporary Python hex loader accepts two-digit hexadecimal byte tokens separated by whitespace. It preserves input order and validates the full input before writing output. It is not `hex0` or `hex1`.
 - The assembler currently supports `addi`, `add`, `sub`, `beq`, `bne`, `blt`, `bge`, and `jal`. It uses two passes for labels, resolves branches and jumps relative to the instruction address, and emits little-endian bytes as hex text.
 - The compiler calls the Phase 1 parser and type checker. It currently handles scalar `i32`/`bool` declarations, assignments, references to earlier locals, addition, subtraction, constant-folded arithmetic, and `if`/`else`/`while` with assignments to top-level locals. Assignments keep the local's register stable so loop conditions see each updated value. It puts the last top-level local value in `a0`. It has no spilling, nested declarations, arrays, device calls, startup, or executable image generation.
 - The Phase 1 prototype models a failed distance reading as `distance.is_near() == true`, which takes the motor-stop branch. A runtime trap appends a simulated motor stop when the program has motor permission. Neither behavior accesses physical hardware.
@@ -82,3 +87,4 @@ The latest recorded run passed 41 tests. `git diff --check` also passed. The RIS
 - A test that expected `sub` to be unsupported became stale when `sub` was added to the assembler. Keep rejection tests pointed at a mnemonic that remains unsupported, such as `mul` in the RV32I base-only assembler.
 - For encoding tests, compare complete little-endian byte sequences. For example, `addi x5, zero, 14` encodes as `0x00E00293`, bytes `93 02 E0 00`.
 - Keep toolchain checks separate from self-authored encoding tests. Known sample encodings passing does not establish GNU assembler equivalence or QEMU execution.
+- The earlier Phase 2 plan skipped `hex0` and `hex1` and treated the Python utilities as bootstrap stages. Keep them only as checkers/scaffolding and build the production chain in the order required by `RULES.md`.
