@@ -26,6 +26,7 @@ class Lowerer:
         self.locals: dict[str, int] = {}
         self.next_register = 0
         self.last_register: int | None = None
+        self.next_label = 0
 
     def fail(self, expr: Expr, message: str) -> CompilationError:
         return CompilationError(f"line {expr.token.line}, column {expr.token.column}: {message}")
@@ -37,14 +38,19 @@ class Lowerer:
         self.next_register += 1
         return result
 
-    def constant(self, expr: Expr) -> tuple[bool, int | None]:
+    def constant(self, expr: Expr) -> tuple[bool, int | bool | None]:
         if expr.kind == "int":
+            return True, expr.value
+        if expr.kind == "bool":
             return True, expr.value
         if expr.kind == "unary" and expr.value == "-":
             ok, value = self.constant(expr.children[0])
             if ok:
                 return True, self.check_i32(-value, expr)
             return False, None
+        if expr.kind == "unary" and expr.value == "!":
+            ok, value = self.constant(expr.children[0])
+            return (True, not value) if ok else (False, None)
         if expr.kind == "binary" and expr.value in ("+", "-", "*", "/", "%"):
             left_ok, left = self.constant(expr.children[0])
             right_ok, right = self.constant(expr.children[1])
@@ -62,6 +68,19 @@ class Lowerer:
                 quotient = -magnitude if (left < 0) != (right < 0) else magnitude
                 result = left - quotient * right
             return True, self.check_i32(result, expr)
+        if expr.kind == "binary" and expr.value in ("==", "!=", "<", "<=", ">", ">="):
+            left_ok, left = self.constant(expr.children[0])
+            right_ok, right = self.constant(expr.children[1])
+            if not left_ok or not right_ok:
+                return False, None
+            return True, {
+                "==": left == right,
+                "!=": left != right,
+                "<": left < right,
+                "<=": left <= right,
+                ">": left > right,
+                ">=": left >= right,
+            }[expr.value]
         return False, None
 
     def check_i32(self, value: int, expr: Expr) -> int:
@@ -69,7 +88,8 @@ class Lowerer:
             raise self.fail(expr, "constant arithmetic overflows i32")
         return value
 
-    def emit_constant(self, value: int, expr: Expr) -> int:
+    def emit_constant(self, value: int | bool, expr: Expr) -> int:
+        value = int(value)
         if not -2048 <= value <= 2047:
             raise self.fail(expr, "constant does not fit addi immediate range -2048..2047")
         destination = self.allocate(expr)
@@ -95,24 +115,102 @@ class Lowerer:
             raise self.fail(expr, f"non-constant operator {expr.value!r} is not supported yet")
         raise self.fail(expr, f"expression form {expr.kind!r} is not supported yet")
 
+    def label(self) -> str:
+        name = f"iol_label_{self.next_label}"
+        self.next_label += 1
+        return name
+
+    def condition_branch(self, expr: Expr, target: str, when_true: bool = False) -> None:
+        if expr.kind == "unary" and expr.value == "!":
+            self.condition_branch(expr.children[0], target, not when_true)
+            return
+        is_constant, value = self.constant(expr)
+        if is_constant:
+            if bool(value) == when_true:
+                self.lines.append(f"jal zero, {target}")
+            return
+        if expr.kind == "name":
+            reg = self.expression(expr)
+            mnemonic = "bne" if when_true else "beq"
+            self.lines.append(f"{mnemonic} x{reg}, zero, {target}")
+            return
+        if expr.kind == "binary" and expr.value in ("==", "!=", "<", "<=", ">", ">="):
+            left = self.expression(expr.children[0])
+            right = self.expression(expr.children[1])
+            if when_true:
+                mnemonic, rs1, rs2 = {
+                    "==": ("beq", left, right),
+                    "!=": ("bne", left, right),
+                    "<": ("blt", left, right),
+                    "<=": ("bge", right, left),
+                    ">": ("blt", right, left),
+                    ">=": ("bge", left, right),
+                }[expr.value]
+            else:
+                mnemonic, rs1, rs2 = {
+                    "==": ("bne", left, right),
+                    "!=": ("beq", left, right),
+                    "<": ("bge", left, right),
+                    "<=": ("blt", right, left),
+                    ">": ("bge", right, left),
+                    ">=": ("blt", left, right),
+                }[expr.value]
+            self.lines.append(f"{mnemonic} x{rs1}, x{rs2}, {target}")
+            return
+        raise self.fail(expr, "condition form is not supported by this compiler slice")
+
+    def lower_statements(self, statements, in_control: bool = False) -> None:
+        for statement in statements:
+            if statement.kind == "let":
+                if in_control:
+                    raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: declarations inside control-flow blocks are not supported")
+                name, typ = statement.value
+                if typ not in ("i32", "bool"):
+                    raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: only i32 and bool local declarations are supported")
+                value_reg = self.expression(statement.expr)
+                if statement.expr.kind == "name":
+                    destination = self.allocate(statement.expr)
+                    self.lines.append(f"addi x{destination}, x{value_reg}, 0")
+                    value_reg = destination
+                self.locals[name] = value_reg
+                self.last_register = value_reg
+            elif statement.kind == "assign":
+                if statement.value not in self.locals:
+                    raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: assignment target must be a top-level scalar local")
+                destination = self.locals[statement.value]
+                value_reg = self.expression(statement.expr)
+                if destination != value_reg:
+                    self.lines.append(f"addi x{destination}, x{value_reg}, 0")
+                if not in_control:
+                    self.last_register = destination
+            elif statement.kind == "if":
+                false_label = self.label()
+                self.condition_branch(statement.expr, false_label)
+                self.lower_statements(statement.body, in_control=True)
+                if statement.other is None:
+                    self.lines.append(f"{false_label}:")
+                else:
+                    end_label = self.label()
+                    self.lines.append(f"jal zero, {end_label}")
+                    self.lines.append(f"{false_label}:")
+                    self.lower_statements(statement.other, in_control=True)
+                    self.lines.append(f"{end_label}:")
+            elif statement.kind == "while":
+                head_label = self.label()
+                end_label = self.label()
+                self.lines.append(f"{head_label}:")
+                self.condition_branch(statement.expr, end_label)
+                self.lower_statements(statement.body, in_control=True)
+                self.lines.append(f"jal zero, {head_label}")
+                self.lines.append(f"{end_label}:")
+            else:
+                raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: unsupported statement {statement.kind!r}")
+
     def lower(self) -> str:
         if self.program.permissions:
             name = sorted(self.program.permissions)[0]
             raise CompilationError(f"device permission {name!r} is not supported by this compiler slice")
-        for statement in self.program.body:
-            if statement.kind == "assign":
-                if statement.value not in self.locals:
-                    raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: assignment target must be a top-level i32 local")
-                self.locals[statement.value] = self.expression(statement.expr)
-                self.last_register = self.locals[statement.value]
-                continue
-            if statement.kind != "let":
-                raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: unsupported statement {statement.kind!r}")
-            name, typ = statement.value
-            if typ != "i32":
-                raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: only i32 local declarations are supported")
-            self.locals[name] = self.expression(statement.expr)
-            self.last_register = self.locals[name]
+        self.lower_statements(self.program.body)
         if self.last_register is None:
             self.lines.append("addi a0, zero, 0")
         else:

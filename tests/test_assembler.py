@@ -33,6 +33,13 @@ add a0, a0, a1
     def test_sub_encoding(self):
         self.assertEqual(assemble_words("sub a0, a1, a2"), [0x40C58533])
 
+    def test_conditional_branch_encodings(self):
+        pad = "addi zero, zero, 0\ntarget: addi zero, zero, 0"
+        self.assertEqual(assemble_words("beq zero, zero, target\n" + pad)[0], 0x00000463)
+        self.assertEqual(assemble_words("bne zero, zero, target\n" + pad)[0], 0x00001463)
+        self.assertEqual(assemble_words("blt a0, a1, target\n" + pad)[0], 0x00B54463)
+        self.assertEqual(assemble_words("bge a0, a1, target\n" + pad)[0], 0x00B55463)
+
     def test_command_output_round_trips_through_hex_loader(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder, "sample.s")

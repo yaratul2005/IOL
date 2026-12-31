@@ -4,12 +4,14 @@ This compiler substep lowers a deliberately small pure subset of IOL into the RV
 
 ## Supported IOL subset
 
-- A program has no device permissions and contains only top-level `let name: i32 = expression;` declarations and assignments to those locals.
+- A program has no device permissions and contains top-level `i32` or `bool` declarations, assignments to those locals, and `if`/`else` or `while` blocks. Branch and loop blocks may contain assignments and nested control-flow statements, but not declarations.
 - Expressions may use integer literals, earlier local names, unary negation, and the arithmetic operators in the IOL draft.
 - Any expression made entirely from integer literals is constant-folded using signed `i32` semantics. A folded result must fit an `addi` immediate (-2048 through 2047).
 - A non-constant expression may use `+` and `-` over supported operands. Other non-constant operators are rejected until the target lowering supports them.
+- `if` and `while` conditions support boolean literals, boolean locals, unary `!` of a supported boolean condition, and comparisons between supported `i32` operands. Comparisons lower directly to branches.
 - Local values and expression temporaries use a fixed set of caller-saved or temporary registers. More values than the available registers are rejected; there is no spilling in this draft.
-- The final value is placed in `a0`. An empty block produces zero in `a0`.
+- Assignments inside control-flow blocks update the same register assigned to their top-level local, so branch paths share the variable location.
+- The final top-level local value is placed in `a0`. An empty block produces zero in `a0`.
 
 ## Output
 

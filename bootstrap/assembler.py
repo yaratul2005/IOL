@@ -89,16 +89,17 @@ def encode_instruction(instruction: Instruction, labels: dict[str, int]) -> int:
         rs1 = register(rs1_text, instruction.line)
         rs2 = register(rs2_text, instruction.line)
         return (0x20 << 25) | (rs2 << 20) | (rs1 << 15) | (rd << 7) | 0x33
-    if mnemonic == "beq":
+    branch_funct3 = {"beq": 0, "bne": 1, "blt": 4, "bge": 5}
+    if mnemonic in branch_funct3:
         rs1_text, rs2_text, label = operands(args_text, 3, instruction.line)
         rs1, rs2 = register(rs1_text, instruction.line), register(rs2_text, instruction.line)
         if label not in labels:
             raise fail(instruction.line, f"unknown label {label!r}")
         offset = labels[label] - instruction.address
         if offset % 2 or not -4096 <= offset <= 4094:
-            raise fail(instruction.line, "beq offset must be even and in -4096..4094")
+            raise fail(instruction.line, f"{mnemonic} offset must be even and in -4096..4094")
         bits = offset & 0x1FFF
-        return (((bits >> 12) & 1) << 31) | (((bits >> 5) & 0x3F) << 25) | (rs2 << 20) | (rs1 << 15) | (((bits >> 1) & 0xF) << 8) | (((bits >> 11) & 1) << 7) | 0x63
+        return (((bits >> 12) & 1) << 31) | (((bits >> 5) & 0x3F) << 25) | (rs2 << 20) | (rs1 << 15) | (branch_funct3[mnemonic] << 12) | (((bits >> 1) & 0xF) << 8) | (((bits >> 11) & 1) << 7) | 0x63
     if mnemonic == "jal":
         rd_text, label = operands(args_text, 2, instruction.line)
         rd = register(rd_text, instruction.line)

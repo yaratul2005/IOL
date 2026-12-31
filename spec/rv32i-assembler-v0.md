@@ -18,10 +18,13 @@ addi rd, rs1, immediate
 add  rd, rs1, rs2
 sub  rd, rs1, rs2
 beq  rs1, rs2, label
+bne  rs1, rs2, label
+blt  rs1, rs2, label
+bge  rs1, rs2, label
 jal  rd, label
 ```
 
-`addi` accepts signed 12-bit immediates from -2048 through 2047. `beq` and `jal` use PC-relative label addresses. Their offsets must be even and in range: `beq` from -4096 through 4094; `jal` from -1048576 through 1048574. Since labels in this subset are instruction-aligned, label offsets are multiples of four.
+`addi` accepts signed 12-bit immediates from -2048 through 2047. `beq`, `bne`, `blt`, and `bge` use PC-relative B-type offsets from -4096 through 4094. `jal` uses a PC-relative J-type offset from -1048576 through 1048574. Offsets must be even. Since labels in this subset are instruction-aligned, label offsets are multiples of four.
 
 ## Assembly process and output
 

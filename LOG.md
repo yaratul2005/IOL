@@ -61,3 +61,13 @@
 - Goal: make `SKILL.md` reflect completed phases, current Phase 2 limits, verified commands, and fixes from implementation/test failures.
 - Updated `SKILL.md` with the Phase 0/1 status, Phase 2 status, current supported instruction/compiler slices, toolchain verification limits, and solutions for the result-register and stale-test issues.
 - Verification: documentation-only change; `git diff --check` passed. No source tests were rerun.
+
+## 2026-12-31 — Phase 2 control-flow compiler slice
+
+- Goal: lower scalar `if`/`else` and `while` statements with assignments to existing top-level locals.
+- Rules: `spec/compiler-v0.md` documents boolean and comparison conditions, branch assignments, and the current nested-declaration limit. `spec/rv32i-assembler-v0.md` adds `bne`, `blt`, and `bge`.
+- Implementation: `bootstrap/compiler.py` emits labels and conditional branches; assignments write back to stable local registers so loops can re-check updated values.
+- Tests: `tests/test_assembler.py` checks the new branch encodings; `tests/test_compiler.py` checks if/else, while back-edges, all six comparison operators, and rejected branch-local declarations.
+- Command: `python -m unittest discover -s tests -v`
+- Output: 41 tests passed (`Ran 41 tests in 0.034s`, `OK`); `git diff --check` produced no output and exited successfully.
+- Status: compiler control-flow slice passes. Phase 2 still needs full example coverage, GNU assembler comparison, and QEMU execution.
