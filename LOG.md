@@ -55,3 +55,9 @@
 - Command: `python -m unittest discover -s tests -v`
 - Output: 36 tests passed (`Ran 36 tests in 0.033s`, `OK`); `git diff --check` produced no output and exited successfully.
 - Status: this compiler slice passes. Control flow, arrays, devices, and runnable QEMU output remain ahead.
+
+## 2026-12-31 — Skill progress and troubleshooting notes
+
+- Goal: make `SKILL.md` reflect completed phases, current Phase 2 limits, verified commands, and fixes from implementation/test failures.
+- Updated `SKILL.md` with the Phase 0/1 status, Phase 2 status, current supported instruction/compiler slices, toolchain verification limits, and solutions for the result-register and stale-test issues.
+- Verification: documentation-only change; `git diff --check` passed. No source tests were rerun.

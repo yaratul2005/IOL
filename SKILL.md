@@ -49,3 +49,35 @@ State the goal, write the spec rule, write the tests, implement, run all tests, 
 
 ## How an AI assistant should help
 Explain in simple English, make one small step at a time, show how to verify it, say when unsure, and do not add features outside the current phase.
+
+## Project progress and verified knowledge
+
+Last checked: 2026-12-31. Treat `LOG.md` as the detailed chronological record and update this snapshot when a phase gate changes.
+
+| Phase | Status | Verified work |
+|---|---|---|
+| 0 Define | Gate passed as a draft | `spec/language-v0.md` has the grammar, types, error rules, non-goals, and ten examples with parse notes. |
+| 1 Prototype | Gate passed for the current examples | `prototype/iol.py` runs all ten examples and rejects ten bad programs with line/column diagnostics. Device behavior is simulated; timed loops run one iteration. |
+| 2 Bootstrap | In progress; gate not passed | `bootstrap/hex_loader.py`, `bootstrap/assembler.py`, and `bootstrap/compiler.py` are implemented in slices. QEMU execution, full example coverage, and GNU assembler byte comparison are still open. |
+
+Run the current test suite from the repository root with:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The latest recorded run passed 36 tests. `git diff --check` also passed. The RISC-V GNU assembler and QEMU executables were not found on PATH during the Phase 2 toolchain check; do not mark the byte-for-byte or QEMU gates as passed until those checks have actually run.
+
+## Implemented slices and their limits
+
+- The hex loader accepts two-digit hexadecimal byte tokens separated by whitespace. It preserves input order and validates the full input before writing output. Invalid tokens include a line and column in the error.
+- The assembler currently supports `addi`, `add`, `sub`, `beq`, and `jal`. It uses two passes for labels, resolves branches and jumps relative to the instruction address, and emits little-endian bytes as hex text.
+- The compiler calls the Phase 1 parser and type checker. It currently handles straight-line top-level `i32` declarations, assignments, references to earlier locals, addition, subtraction, and constant-folded arithmetic. It puts the final value in `a0`. It has no spilling, control-flow lowering, arrays, device calls, startup, or executable image generation.
+- The Phase 1 prototype models a failed distance reading as `distance.is_near() == true`, which takes the motor-stop branch. A runtime trap appends a simulated motor stop when the program has motor permission. Neither behavior accesses physical hardware.
+
+## Problems found and fixes
+
+- When assignments were first added, result emission assumed the last statement was a declaration and looked up the assignment's target as though it were a declaration tuple. Track the last result register as each declaration or assignment is lowered.
+- A test that expected `sub` to be unsupported became stale when `sub` was added to the assembler. Keep rejection tests pointed at a mnemonic that remains unsupported, such as `mul` in the RV32I base-only assembler.
+- For encoding tests, compare complete little-endian byte sequences. For example, `addi x5, zero, 14` encodes as `0x00E00293`, bytes `93 02 E0 00`.
+- Keep toolchain checks separate from self-authored encoding tests. Known sample encodings passing does not establish GNU assembler equivalence or QEMU execution.
