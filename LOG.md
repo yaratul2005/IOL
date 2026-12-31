@@ -36,3 +36,13 @@
 - Command: `python -m unittest discover -s tests -v`
 - Output: 25 tests passed (`Ran 25 tests in 0.040s`, `OK`); the integration test printed `Assembled 1 instruction(s), 4 byte(s)` and `Wrote 4 byte(s)`. `git diff --check` produced no output and exited successfully.
 - Status: subset implementation and known-sample encoding checks pass. GNU assembler byte-for-byte comparison and QEMU execution remain unverified because those tools are not installed; Phase 2 is not complete.
+
+## 2026-12-31 — Phase 2 compiler slice
+
+- Goal: lower typed scalar IOL programs into the implemented RV32I assembler subset.
+- Rule: `spec/compiler-v0.md` defines a first slice of `i32` declarations, earlier-local references, addition, and constant folding.
+- Implementation: `bootstrap/compiler.py`; output is assembly text for the assembler.
+- Tests: `tests/test_compiler.py` checks constant and variable addition, empty programs, type rejection, unsupported constructs, and compiler-to-assembler integration.
+- Command: `python -m unittest discover -s tests -v`
+- Output: 33 tests passed (`Ran 33 tests in 0.032s`, `OK`); `git diff --check` produced no output and exited successfully.
+- Status: the compiler slice passes its tests. It does not compile the full Phase 0 examples or produce a runnable QEMU image; control flow, arrays, devices, startup, and QEMU execution remain ahead.
