@@ -31,13 +31,20 @@ class Hex1ReferenceTests(unittest.TestCase):
             decode(source)
 
     def test_exact_source_limit(self):
-        padding = b"#" + (b"x" * (MAX_SOURCE - 2)) + b"\n"
+        padding = b"#" + (b"x" * (MAX_SOURCE - 3)) + b"\n"
         self.assertEqual(decode(padding + b".end\n"), b"")
 
     def test_source_overflow(self):
         padding = b"#" + (b"x" * (MAX_SOURCE - 1)) + b"\n"
         with self.assertRaises(Hex1InputError):
             decode(padding + b".end\n")
+
+    def test_leading_terminator_whitespace_counts_toward_source_limit(self):
+        padding = b"#" + (b"x" * (MAX_SOURCE - 3)) + b"\n"
+        self.assertEqual(decode(padding + b" .end\n"), b"")
+        padding = b"#" + (b"x" * (MAX_SOURCE - 2)) + b"\n"
+        with self.assertRaises(Hex1InputError):
+            decode(padding + b" .end\n")
 
     def test_missing_terminator_is_incomplete(self):
         for source in (b"12 34\n", b".end"):

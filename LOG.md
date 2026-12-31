@@ -116,3 +116,16 @@
 - Command: `python -m unittest tests.test_hex1_reference -v`
 - Output: 12 tests passed (`Ran 12 tests in 0.069s`, `OK`); `git diff --check` passed.
 - Status: reference semantics are checked. Production `hex1.s`/`.bin`, build through `hex0`, GNU byte comparison, QEMU stage tests, and fingerprint remain pending; do not advance to `asm`.
+
+## 2026-12-31 — Build and verify production `hex1`
+
+- Goal: implement the specified readable-byte parser as the next production RV32I stage.
+- Source and build input: `bootstrap/hex1.s` contains 164 instructions, each annotated with final address, meaning, and purpose. `bootstrap/hex1.hex` is the one-line uppercase byte stream accepted by `hex0`. `bootstrap/hex1.bin` is 656 bytes.
+- Build-input provenance: the initial `hex1.hex` stream was exported from the temporary GNU assembler reference with `xxd -p -c 4096 -u`. The committed production rebuild command consumes this tracked stream through `hex0`; it does not run GNU tools or Python.
+- Predecessor build: `bash tests/build_hex1_with_hex0.sh bootstrap/hex0.bin bootstrap/hex1.hex .qemu-check/hex1-rebuilt.bin`; `cmp bootstrap/hex1.bin .qemu-check/hex1-rebuilt.bin` exited 0. This rebuild uses QEMU to run `hex0`; no GNU assembler or Python builder is needed.
+- Reference check: GNU binutils `riscv64-unknown-elf` 2.45.50.20251209-1ubuntu1+7build1 assembled `hex1.s` to a temporary reference. `cmp` against `hex1.bin` exited 0.
+- QEMU tests: `bash tests/run_hex1_qemu.sh bootstrap/hex1.bin` passed 17 cases: uppercase, lowercase, whitespace/comments, CRLF, empty input, malformed token widths, non-hex, adjacent tokens, punctuation, control bytes, late invalid input with no partial output, missing-terminator timeout, exact and overflowing output limits, and exact and overflowing source limits.
+- Reference tests: `python -m unittest tests.test_hex1_reference -v` passed 13 tests. `python -m unittest discover -s tests -v` passed 54 tests (`Ran 54 tests in 0.048s`, `OK`). `git diff --check` passed.
+- Fingerprint: `sha256sum bootstrap/hex1.bin` → `5dc066ae1425e9cb91b5e1bea33113a68f9aa6b5989991becf30b3a74c55ad95`.
+- Fixes found: direct output-loop testing caught LF falling through the tab-only control check; LF now branches to line handling before other control validation. The first overflow fixture accidentally placed its extra byte after `.end`; it now places it before the terminator. The source limit counts leading spaces before `.end`.
+- Commit checklist: code and bytes are explained; `hex1` rebuilds from `hex0` and matches GNU reference bytes; valid/invalid QEMU cases pass; spec and log reflect the verified stage. `asm` is the next stage.

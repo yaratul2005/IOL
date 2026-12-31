@@ -34,6 +34,10 @@ def decode(source: bytes) -> bytes:
 
         stripped = line.strip(b" \t")
         if has_lf and stripped == b".end":
+            leading_space = len(line) - len(line.lstrip(b" \t"))
+            source_count += leading_space
+            if source_count > MAX_SOURCE:
+                raise Hex1InputError("source exceeds 16384 bytes before .end")
             return bytes(output)
         if not has_lf and stripped == b".end":
             raise IncompleteHex1Input("waiting for .end LF terminator")

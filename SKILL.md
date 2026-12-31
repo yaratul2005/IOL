@@ -63,7 +63,7 @@ Last checked: 2026-12-31. Treat `LOG.md` as the detailed chronological record an
 |---|---|---|
 | 0 Define | Gate passed as a draft | `spec/language-v0.md` has the grammar, types, error rules, non-goals, and ten examples with parse notes. |
 | 1 Prototype | Gate passed for the current examples | `prototype/iol.py` runs all ten examples and rejects ten bad programs with line/column diagnostics. Device behavior is simulated; timed loops run one iteration. |
-| 2 Bootstrap | In progress; `hex0` passed, `hex1` reference checked | `hex0` is hand-encoded, annotated, byte-matched against a GNU reference, run under QEMU `virt` with valid and invalid tests, and fingerprinted. `spec/hex1-v0.md` defines the next stage. `bootstrap/hex1_reference.py` is temporary checker scaffolding; 12 tests pass. The production RV32I `hex1`, predecessor build, QEMU tests, and fingerprint remain open. |
+| 2 Bootstrap | In progress; `hex0` and `hex1` gates passed | `hex1` is a 164-instruction annotated RV32I stage built through `hex0`, byte-matched against GNU reference output, run against 17 QEMU cases, and fingerprinted. The Python reference checker is scaffolding only. `asm` is next; `iolc0` and `iolc` remain open. |
 
 Run the current test suite from the repository root with:
 
@@ -71,7 +71,7 @@ Run the current test suite from the repository root with:
 python -m unittest discover -s tests -v
 ```
 
-The latest recorded temporary-scaffolding test run passed 41 tests. The production `hex0` seed passes `bash tests/run_hex0_qemu.sh bootstrap/hex0.bin` under WSL Ubuntu's QEMU `virt` 10.2.1. It emits `13 05 50 00` for input `13055000`, accepts an empty line, and exits with status 1 for malformed inputs. GNU binutils 2.45.50 reference bytes match. The seed SHA-256 is recorded in `knowledge.md` and `LOG.md`.
+The current temporary-scaffolding suite and `hex1` reference tests pass. `hex1` builds with `bash tests/build_hex1_with_hex0.sh bootstrap/hex0.bin bootstrap/hex1.hex bootstrap/hex1.bin` under WSL Ubuntu's QEMU `virt` 10.2.1. `bash tests/run_hex1_qemu.sh bootstrap/hex1.bin` covers valid and invalid syntax plus exact/overflow limits. Both production stage fingerprints are recorded in `knowledge.md` and `LOG.md`.
 
 ## Implemented slices and their limits
 

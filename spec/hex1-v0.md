@@ -36,8 +36,8 @@ Bytes after the `.end` line are outside the input contract; the terminator ends 
 
 ## Bootstrap and proof requirements
 
-- `hex1` source is a commented listing where each RV32I instruction has its final address, meaning, and purpose. The source and binary are `bootstrap/hex1.s` and `bootstrap/hex1.bin`.
-- Build `hex1.bin` by sending its uppercase hex encoding to the already verified `hex0` binary. GNU tools may build a reference for comparison but are checkers only.
+- `bootstrap/hex1.s` is the commented RV32I listing; each instruction has its final address, meaning, and purpose. `bootstrap/hex1.hex` is the one-line uppercase byte stream that `hex0` accepts, and `bootstrap/hex1.bin` is the resulting binary.
+- Build `hex1.bin` with `bash tests/build_hex1_with_hex0.sh bootstrap/hex0.bin bootstrap/hex1.hex bootstrap/hex1.bin`. This uses QEMU to run the verified predecessor and captures its UART output. GNU tools may assemble `hex1.s` into a temporary reference for comparison, but are not required by the production build command.
 - Record the commands, WSL/QEMU and checker versions, SHA-256, and test output in `LOG.md`; update `knowledge.md` and `SKILL.md` when the gate changes.
 - Valid and invalid cases must run in QEMU, output must match expected bytes, and a rebuild through `hex0` must match the recorded `hex1.bin` byte for byte before starting `asm`.
 

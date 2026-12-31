@@ -15,7 +15,7 @@ IOL is designed around a staged bootstrap on RV32I. Its long-term goal is to mak
 - The prototype runs the ten current examples and rejects ten invalid programs with located errors. Its robot calls are simulated, and timed loops run one iteration.
 - The current Python loader, assembler, compiler, and interpreter are temporary scaffolding. They may check results; they must not be required to build IOL.
 - The production build must follow `hex0` → `hex1` → `asm` → `iolc0` → `iolc`, with a hand-encoded `hex0` seed.
-- `hex0` is now hand-encoded as the first production seed. Its annotated RV32I source and byte listing match GNU assembler output, and valid/invalid serial-input cases pass under QEMU `virt`; later bootstrap stages have not started.
+- `hex0` is the verified first seed. `hex1` now has an RV32I implementation built through `hex0`; its QEMU valid/invalid matrix and GNU byte comparison pass. The next `asm` stage has not started.
 - Full production example coverage and reproducible stage fingerprints remain open work.
 
 ## Bootstrap principles
@@ -47,7 +47,7 @@ These Python commands help check the current draft. They are not the production 
 | `assets/` | IOL monogram and README banner |
 | `spec/` | Language and temporary tool specifications |
 | `prototype/` | Temporary interpreter scaffolding |
-| `bootstrap/` | Temporary Python loader, assembler, and compiler scaffolding |
+| `bootstrap/` | `hex0`/`hex1` production sources and binaries, plus temporary Python checkers |
 | `tests/` | Current scaffolding tests |
 | `RULES.md` | Required bootstrap, safety, and verification rules |
 | `SKILL.md` | Project workflow and phase gates |
