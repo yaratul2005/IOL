@@ -25,6 +25,7 @@ class Lowerer:
         self.lines: list[str] = []
         self.locals: dict[str, int] = {}
         self.next_register = 0
+        self.last_register: int | None = None
 
     def fail(self, expr: Expr, message: str) -> CompilationError:
         return CompilationError(f"line {expr.token.line}, column {expr.token.column}: {message}")
@@ -83,11 +84,12 @@ class Lowerer:
             if expr.value not in self.locals:
                 raise self.fail(expr, f"unknown local name {expr.value!r}")
             return self.locals[expr.value]
-        if expr.kind == "binary" and expr.value == "+":
+        if expr.kind == "binary" and expr.value in ("+", "-"):
             left = self.expression(expr.children[0])
             right = self.expression(expr.children[1])
             destination = self.allocate(expr)
-            self.lines.append(f"add x{destination}, x{left}, x{right}")
+            mnemonic = "add" if expr.value == "+" else "sub"
+            self.lines.append(f"{mnemonic} x{destination}, x{left}, x{right}")
             return destination
         if expr.kind == "binary":
             raise self.fail(expr, f"non-constant operator {expr.value!r} is not supported yet")
@@ -98,17 +100,23 @@ class Lowerer:
             name = sorted(self.program.permissions)[0]
             raise CompilationError(f"device permission {name!r} is not supported by this compiler slice")
         for statement in self.program.body:
+            if statement.kind == "assign":
+                if statement.value not in self.locals:
+                    raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: assignment target must be a top-level i32 local")
+                self.locals[statement.value] = self.expression(statement.expr)
+                self.last_register = self.locals[statement.value]
+                continue
             if statement.kind != "let":
                 raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: unsupported statement {statement.kind!r}")
             name, typ = statement.value
             if typ != "i32":
                 raise CompilationError(f"line {statement.token.line}, column {statement.token.column}: only i32 local declarations are supported")
             self.locals[name] = self.expression(statement.expr)
-        if self.program.body:
-            result_register = self.locals[self.program.body[-1].value[0]]
-            self.lines.append(f"addi a0, x{result_register}, 0")
-        else:
+            self.last_register = self.locals[name]
+        if self.last_register is None:
             self.lines.append("addi a0, zero, 0")
+        else:
+            self.lines.append(f"addi a0, x{self.last_register}, 0")
         return "\n".join(self.lines) + "\n"
 
 

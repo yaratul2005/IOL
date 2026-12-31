@@ -16,6 +16,7 @@ This first assembler substep covers a small fixed-width RV32I subset and emits t
 ```text
 addi rd, rs1, immediate
 add  rd, rs1, rs2
+sub  rd, rs1, rs2
 beq  rs1, rs2, label
 jal  rd, label
 ```

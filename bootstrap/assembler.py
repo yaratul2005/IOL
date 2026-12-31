@@ -83,6 +83,12 @@ def encode_instruction(instruction: Instruction, labels: dict[str, int]) -> int:
         rs1 = register(rs1_text, instruction.line)
         rs2 = register(rs2_text, instruction.line)
         return (rs2 << 20) | (rs1 << 15) | (rd << 7) | 0x33
+    if mnemonic == "sub":
+        rd_text, rs1_text, rs2_text = operands(args_text, 3, instruction.line)
+        rd = register(rd_text, instruction.line)
+        rs1 = register(rs1_text, instruction.line)
+        rs2 = register(rs2_text, instruction.line)
+        return (0x20 << 25) | (rs2 << 20) | (rs1 << 15) | (rd << 7) | 0x33
     if mnemonic == "beq":
         rs1_text, rs2_text, label = operands(args_text, 3, instruction.line)
         rs1, rs2 = register(rs1_text, instruction.line), register(rs2_text, instruction.line)

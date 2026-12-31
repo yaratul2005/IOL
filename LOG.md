@@ -46,3 +46,12 @@
 - Command: `python -m unittest discover -s tests -v`
 - Output: 33 tests passed (`Ran 33 tests in 0.032s`, `OK`); `git diff --check` produced no output and exited successfully.
 - Status: the compiler slice passes its tests. It does not compile the full Phase 0 examples or produce a runnable QEMU image; control flow, arrays, devices, startup, and QEMU execution remain ahead.
+
+## 2026-12-31 — Phase 2 mutable scalar slice
+
+- Goal: extend straight-line code generation with mutable `i32` assignment and dynamic subtraction.
+- Rules: the assembler adds RV32I `sub`; the compiler supports top-level assignments and non-constant subtraction in `spec/rv32i-assembler-v0.md` and `spec/compiler-v0.md`.
+- Tests: assembler encoding and compiler output tests cover `sub`, assignment, subtraction, and type rejection.
+- Command: `python -m unittest discover -s tests -v`
+- Output: 36 tests passed (`Ran 36 tests in 0.033s`, `OK`); `git diff --check` produced no output and exited successfully.
+- Status: this compiler slice passes. Control flow, arrays, devices, and runnable QEMU output remain ahead.

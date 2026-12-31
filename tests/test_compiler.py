@@ -28,9 +28,9 @@ class CompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(CompilationError, "only i32 local declarations"):
             compile_iol("{ let ready: bool = true; }")
 
-    def test_assignment_is_not_supported_yet(self):
-        with self.assertRaisesRegex(CompilationError, "unsupported statement 'assign'"):
-            compile_iol("{ let value: i32 = 1; value = 2; }")
+    def test_assignment_type_mismatch_is_rejected(self):
+        with self.assertRaisesRegex(IOLDiagnostic, "assignment to 'value' expects type i32"):
+            compile_iol("{ let value: i32 = 1; value = true; }")
 
     def test_nonconstant_multiplication_is_not_supported_yet(self):
         source = "{ let left: i32 = 2; let right: i32 = 3; let product: i32 = left * right; }"
@@ -40,6 +40,16 @@ class CompilerTests(unittest.TestCase):
     def test_addition_output_round_trips_through_assembler(self):
         source = "{ let left: i32 = 5; let right: i32 = 7; let result: i32 = left + right; }"
         self.assertEqual(len(assemble(compile_iol(source))), 16)
+
+    def test_mutable_local_assignment_compiles(self):
+        source = "{ let value: i32 = 9; value = 12; }"
+        self.assertEqual(compile_iol(source), "addi x5, zero, 9\naddi x6, zero, 12\naddi a0, x6, 0\n")
+
+    def test_runtime_subtraction_compiles(self):
+        source = "{ let value: i32 = 9; value = value - 3; }"
+        assembly = compile_iol(source)
+        self.assertEqual(assembly, "addi x5, zero, 9\naddi x6, zero, 3\nsub x7, x5, x6\naddi a0, x7, 0\n")
+        self.assertEqual(len(assemble(assembly)), 16)
 
 
 if __name__ == "__main__":

@@ -30,6 +30,9 @@ add a0, a0, a1
     def test_negative_addi_immediate_is_sign_extended(self):
         self.assertEqual(assemble_words("addi a0, zero, -1"), [0xFFF00513])
 
+    def test_sub_encoding(self):
+        self.assertEqual(assemble_words("sub a0, a1, a2"), [0x40C58533])
+
     def test_command_output_round_trips_through_hex_loader(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder, "sample.s")
@@ -60,8 +63,8 @@ add a0, a0, a1
             assemble_words("add a0, a8, a1")
 
     def test_unknown_instruction_is_rejected(self):
-        with self.assertRaisesRegex(AssemblyError, "unsupported instruction 'sub'"):
-            assemble_words("sub a0, a1, a2")
+        with self.assertRaisesRegex(AssemblyError, "unsupported instruction 'mul'"):
+            assemble_words("mul a0, a1, a2")
 
 
 if __name__ == "__main__":
