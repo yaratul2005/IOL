@@ -63,7 +63,7 @@ Last checked: 2026-12-31. Treat `LOG.md` as the detailed chronological record an
 |---|---|---|
 | 0 Define | Gate passed as a draft | `spec/language-v0.md` has the grammar, types, error rules, non-goals, and ten examples with parse notes. |
 | 1 Prototype | Gate passed for the current examples | `prototype/iol.py` runs all ten examples and rejects ten bad programs with line/column diagnostics. Device behavior is simulated; timed loops run one iteration. |
-| 2 Bootstrap | In progress; `hex0` seed gate passed | `hex0` is hand-encoded, annotated, byte-matched against a GNU reference, run under QEMU `virt` with valid and invalid tests, and fingerprinted. It is the initial seed, so rebuilding it from a prior stage is not applicable; it can be re-materialized from the hand-authored byte listing. `hex1` is next. Python utilities remain temporary scaffolding. |
+| 2 Bootstrap | In progress; `hex0` seed gate passed, `hex1` specified | `hex0` is hand-encoded, annotated, byte-matched against a GNU reference, run under QEMU `virt` with valid and invalid tests, and fingerprinted. `spec/hex1-v0.md` defines the next stage's readable byte-source contract. `hex1` implementation, predecessor build, tests, and fingerprint remain open. Python utilities remain temporary scaffolding. |
 
 Run the current test suite from the repository root with:
 

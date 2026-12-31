@@ -99,3 +99,11 @@
 - Fingerprint: `sha256sum bootstrap/hex0.bin` → `5b44d009a348c181cc8daffa9040d47c5cb664e13c7afee0a47eecb8390bed12`.
 - Trust/tools: seed target is RV32I in QEMU `virt`; no firmware/chip. `xxd` 2025-11-26 was used to materialize the manually written listing. GNU binutils is a checker only. Exact tool and environment details are in `knowledge.md`.
 - Commit checklist: byte explanations and annotated source present; rebuild from prior stage is N/A because this is the first seed, and the recorded listing can be re-materialized; valid and invalid QEMU tests pass; spec and log updated. `hex1` may start after this seed commit.
+
+## 2026-12-31 — Specify `hex1` input contract
+
+- Goal: define the next bootstrap stage before implementation, following the spec-first rule.
+- Contract: `spec/hex1-v0.md` defines a UART byte-source reader with hex tokens, whitespace, comments, `.end` termination, fixed input/output limits, all-or-nothing output, and QEMU success/failure behavior.
+- Scope decision: `hex1` converts readable byte listings; RV32I mnemonic assembly remains the following `asm` stage. This keeps the bootstrap boundary explicit.
+- Verification: documentation-only change; no executable behavior changed, so runtime tests and binary fingerprints are not applicable. `git diff --check` is the applicable repository check.
+- Status: contract specified; `hex1` implementation and its valid/invalid QEMU gate remain pending.
