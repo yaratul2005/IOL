@@ -63,7 +63,7 @@ Last checked: 2026-12-31. Treat `LOG.md` as the detailed chronological record an
 |---|---|---|
 | 0 Define | Gate passed as a draft | `spec/language-v0.md` has the grammar, types, error rules, non-goals, and ten examples with parse notes. |
 | 1 Prototype | Gate passed for the current examples | `prototype/iol.py` runs all ten examples and rejects ten bad programs with line/column diagnostics. Device behavior is simulated; timed loops run one iteration. |
-| 2 Bootstrap | In progress; production chain not started | Python loader, assembler, compiler, and interpreter are temporary scaffolding only. The required `hex0` → `hex1` → `asm` → `iolc0` → `iolc` chain, annotated binary sources, fingerprints, rebuild proof, and emulator run are still open. |
+| 2 Bootstrap | In progress; `hex0` seed gate passed | `hex0` is hand-encoded, annotated, byte-matched against a GNU reference, run under QEMU `virt` with valid and invalid tests, and fingerprinted. It is the initial seed, so rebuilding it from a prior stage is not applicable; it can be re-materialized from the hand-authored byte listing. `hex1` is next. Python utilities remain temporary scaffolding. |
 
 Run the current test suite from the repository root with:
 
@@ -71,7 +71,7 @@ Run the current test suite from the repository root with:
 python -m unittest discover -s tests -v
 ```
 
-The latest recorded temporary-scaffolding test run passed 41 tests. `git diff --check` also passed. QEMU and the RISC-V GNU assembler were not found on PATH during the check. Do not mark a production stage or emulator gate as passed until it has been rebuilt from its predecessor and actually run.
+The latest recorded temporary-scaffolding test run passed 41 tests. The production `hex0` seed passes `bash tests/run_hex0_qemu.sh bootstrap/hex0.bin` under WSL Ubuntu's QEMU `virt` 10.2.1. It emits `13 05 50 00` for input `13055000`, accepts an empty line, and exits with status 1 for malformed inputs. GNU binutils 2.45.50 reference bytes match. The seed SHA-256 is recorded in `knowledge.md` and `LOG.md`.
 
 ## Implemented slices and their limits
 
@@ -88,3 +88,5 @@ The latest recorded temporary-scaffolding test run passed 41 tests. `git diff --
 - For encoding tests, compare complete little-endian byte sequences. For example, `addi x5, zero, 14` encodes as `0x00E00293`, bytes `93 02 E0 00`.
 - Keep toolchain checks separate from self-authored encoding tests. Known sample encodings passing does not establish GNU assembler equivalence or QEMU execution.
 - The earlier Phase 2 plan skipped `hex0` and `hex1` and treated the Python utilities as bootstrap stages. Keep them only as checkers/scaffolding and build the production chain in the order required by `RULES.md`.
+- QEMU package names differ: `qemu-system-misc` did not install a RISC-V executable. On this WSL Ubuntu distro, the package that supplies `qemu-system-riscv32` is `qemu-system-riscv`.
+- The QEMU SiFive test finisher's failure value must include the desired exit status in its upper 16 bits: writing `0x3333` exits with status 0, while `0x00013333` requests status 1. Confirmed with the malformed-input QEMU cases; keep the encoding in sync with `spec/hex0-v0.md`.

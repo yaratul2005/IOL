@@ -75,8 +75,10 @@ A short manual, a formal grammar, many tested examples, and error messages that 
 File extension, license, memory model beyond fixed arrays, concurrency, timing guarantees, tensor design.
 
 ## 11. Bootstrap trust status
-- Seed: `hex0` has not been created yet.
+- Seed: `bootstrap/hex0.bin` is a 172-byte manually encoded RV32I `hex0` seed. SHA-256: `5b44d009a348c181cc8daffa9040d47c5cb664e13c7afee0a47eecb8390bed12`. Its source and hand-entered byte listing are `bootstrap/hex0.s` and `bootstrap/hex0.hex`.
 - Target: RV32I is the first instruction-set target. ESP32-C3 board-specific output remains separate.
 - Physical chip: none selected for the seed. The ESP32-C3 is the planned robot board, distinct from the first RV32I/QEMU bootstrap target.
-- Emulator: QEMU `virt` is the planned first execution environment, but QEMU was not found on PATH in the last check.
-- Firmware and seed-creation tools: none selected or used yet. The seed is required to be encoded by hand; record the exact method before creating it.
+- Emulator: QEMU `virt` 10.2.1 (Debian package `1:10.2.1+ds-1ubuntu3.4`) is installed in WSL Ubuntu 26.04. `hex0` ran with `-bios none`; the five serial input cases in `tests/run_hex0_qemu.sh` passed.
+- Firmware: none is used for the seed; QEMU is started with `-bios none`.
+- Reference checker: GNU binutils `riscv64-unknown-elf` 2.45.50.20251209-1ubuntu1+7build1 is installed in WSL. GNU `as`/`objcopy` assembled a temporary reference and `cmp` confirmed it matches the hand-authored seed; they did not create the committed seed.
+- Seed-creation method: instruction words were encoded and entered by hand in `bootstrap/hex0.hex`; `xxd` 2025-11-26 (`xxd -r -p`) materialized that listing into the committed binary. `xxd` was used as a one-time seed materializer, not as a required IOL builder. The source-to-byte comparison and materialization commands are recorded in `LOG.md`.

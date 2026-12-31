@@ -15,7 +15,8 @@ IOL is designed around a staged bootstrap on RV32I. Its long-term goal is to mak
 - The prototype runs the ten current examples and rejects ten invalid programs with located errors. Its robot calls are simulated, and timed loops run one iteration.
 - The current Python loader, assembler, compiler, and interpreter are temporary scaffolding. They may check results; they must not be required to build IOL.
 - The production build must follow `hex0` → `hex1` → `asm` → `iolc0` → `iolc`, with a hand-encoded `hex0` seed.
-- QEMU execution, full production example coverage, and reproducible stage fingerprints remain open work.
+- `hex0` is now hand-encoded as the first production seed. Its annotated RV32I source and byte listing match GNU assembler output, and valid/invalid serial-input cases pass under QEMU `virt`; later bootstrap stages have not started.
+- Full production example coverage and reproducible stage fingerprints remain open work.
 
 ## Bootstrap principles
 

@@ -86,3 +86,16 @@
 - Changes: copied the original logo into `assets/`, created a transparent mark and a 1600 × 520 dark/cyan banner, and wrote `README.md` with the bootstrap status and repository map. `assets/README.md` records the image source and composition.
 - Review: visually inspected the banner and confirmed it renders as 1600 × 520. README links use repository-relative asset paths.
 - Commit checklist: no IOL code or bootstrap bytes changed; image assets are explained in `assets/README.md`; rebuilding IOL is not affected; source tests are N/A for this documentation/artwork-only change.
+
+## 2026-12-31 — Hand-encoded `hex0` seed
+
+- Goal: create and verify the first production bootstrap stage, following `RULES.md` and `spec/hex0-v0.md`.
+- Source and bytes: `bootstrap/hex0.s` contains 43 RV32I instructions, each with its address, meaning, and purpose. `bootstrap/hex0.hex` is the manually entered little-endian byte listing; `bootstrap/hex0.bin` is the 172-byte seed. `xxd -r -p bootstrap/hex0.hex bootstrap/hex0.bin` materializes the listing. The committed bytes were entered manually; `xxd` was used only to materialize the seed listing.
+- Reference check: in WSL Ubuntu, GNU binutils `riscv64-unknown-elf` 2.45.50.20251209-1ubuntu1+7build1 assembled/objcopied a temporary reference. `cmp bootstrap/hex0.bin .qemu-check/hex0-reference.bin` exited 0. The checker reference is ignored and is not a production dependency.
+- Emulator: WSL Ubuntu 26.04, QEMU `qemu-system-riscv32` 10.2.1 (`1:10.2.1+ds-1ubuntu3.4`), `-machine virt -m 128M -bios none`, raw loader at `0x80000000`, UART on stdio. No firmware or physical chip is used.
+- Tests: `wsl -d Ubuntu -- bash /mnt/d/IOL/tests/run_hex0_qemu.sh /mnt/d/IOL/bootstrap/hex0.bin` printed `valid: exit=0 output=13055000`, `empty: exit=0 output=`, `lowercase: exit=1 output=`, `odd_nibble: exit=1 output=`, and `invalid_after_byte: exit=1 output=13`.
+- Correction during testing: QEMU finisher write `0x3333` returned status 0. The invalid path now writes `0x00013333`, and malformed-input cases return status 1. The spec records this value.
+- Input limit: UART has no end-of-file signal. If LF never arrives, `hex0` waits for more bytes; it cannot identify a disconnected sender without a timeout or framing change. The spec states this explicitly.
+- Fingerprint: `sha256sum bootstrap/hex0.bin` → `5b44d009a348c181cc8daffa9040d47c5cb664e13c7afee0a47eecb8390bed12`.
+- Trust/tools: seed target is RV32I in QEMU `virt`; no firmware/chip. `xxd` 2025-11-26 was used to materialize the manually written listing. GNU binutils is a checker only. Exact tool and environment details are in `knowledge.md`.
+- Commit checklist: byte explanations and annotated source present; rebuild from prior stage is N/A because this is the first seed, and the recorded listing can be re-materialized; valid and invalid QEMU tests pass; spec and log updated. `hex1` may start after this seed commit.
