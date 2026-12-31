@@ -107,3 +107,12 @@
 - Scope decision: `hex1` converts readable byte listings; RV32I mnemonic assembly remains the following `asm` stage. This keeps the bootstrap boundary explicit.
 - Verification: documentation-only change; no executable behavior changed, so runtime tests and binary fingerprints are not applicable. `git diff --check` is the applicable repository check.
 - Status: contract specified; `hex1` implementation and its valid/invalid QEMU gate remain pending.
+
+## 2026-12-31 — Add a `hex1` reference checker
+
+- Goal: exercise the `hex1` text contract before implementing it in RV32I.
+- Implementation: `bootstrap/hex1_reference.py` is explicitly temporary reference scaffolding. It decodes bytes, enforces source/output limits, and reports an unterminated source as incomplete. It is not a production stage and is not used to build one.
+- Tests: `tests/test_hex1_reference.py` covers valid syntax, comments, whitespace, CRLF, both exact limits, overflow, malformed tokens, controls, terminator rules, and missing terminator.
+- Command: `python -m unittest tests.test_hex1_reference -v`
+- Output: 12 tests passed (`Ran 12 tests in 0.069s`, `OK`); `git diff --check` passed.
+- Status: reference semantics are checked. Production `hex1.s`/`.bin`, build through `hex0`, GNU byte comparison, QEMU stage tests, and fingerprint remain pending; do not advance to `asm`.

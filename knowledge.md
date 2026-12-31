@@ -27,7 +27,7 @@ Source text → tokens → syntax tree → type and permission checks → assemb
 
 Python loader, assembler, compiler, and interpreter files are temporary scaffolding. They may check expected results but must not be required to build the production chain. Keep an annotated source listing with every binary; each instruction comment records its address, meaning, and purpose. Record each binary's SHA-256 and the trusted chip, firmware, emulator, and seed-creation method.
 
-`hex1` draft 0 is specified in `spec/hex1-v0.md`: it accepts separated hex-byte tokens, comments, blank lines, and an `.end` terminator; it validates and buffers before emitting output. It is a readable byte-source stage, not the RV32I mnemonic assembler. Its implementation and runtime behavior are not yet verified.
+`hex1` draft 0 is specified in `spec/hex1-v0.md`: it accepts separated hex-byte tokens, comments, blank lines, and an `.end` terminator; it validates and buffers before emitting output. It is a readable byte-source stage, not the RV32I mnemonic assembler. `bootstrap/hex1_reference.py` checks the text contract only; it is temporary scaffolding and is not the production stage. The RV32I implementation and runtime behavior are not yet verified.
 
 ## 4. Starting language decisions (change them through the spec)
 - Static types: `i32`, `bool`, fixed-size arrays. No pointers in ordinary code.
