@@ -129,3 +129,11 @@
 - Fingerprint: `sha256sum bootstrap/hex1.bin` → `5dc066ae1425e9cb91b5e1bea33113a68f9aa6b5989991becf30b3a74c55ad95`.
 - Fixes found: direct output-loop testing caught LF falling through the tab-only control check; LF now branches to line handling before other control validation. The first overflow fixture accidentally placed its extra byte after `.end`; it now places it before the terminator. The source limit counts leading spaces before `.end`.
 - Commit checklist: code and bytes are explained; `hex1` rebuilds from `hex0` and matches GNU reference bytes; valid/invalid QEMU cases pass; spec and log reflect the verified stage. `asm` is the next stage.
+
+## 2026-12-31 — Specify production `asm`
+
+- Goal: define the third production bootstrap stage before implementation.
+- Authority: `RULES.md` requires `hex0` → `hex1` → `asm` → `iolc0` → `iolc`. `spec/rv32i-assembler-v0.md` is explicitly the temporary Python scaffold contract, so it remains a checker reference.
+- Contract: `spec/asm-v0.md` specifies the production UART interface, `.end` framing, source/label limits, two-pass resolution, the existing eight-instruction RV32I subset, output buffering, error behavior, and predecessor build/proof gates.
+- Verification: documentation-only change; executable tests and binary fingerprints are not applicable. `git diff --check` is the applicable check.
+- Status: production contract specified; `asm.s`/`.bin`, build through `hex1`, GNU byte comparison, QEMU cases, and fingerprint remain pending.
